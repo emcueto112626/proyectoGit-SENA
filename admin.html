@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Administracion - Escuela de Futbol</title>
+  <style>
+    :root {
+      --azul: #003b73;
+      --naranja: #ff7a00;
+      --fondo: #eef3f8;
+      --texto: #1f2937;
+      --borde: #d8e1ea;
+      --ok: #0f9d58;
+      --error: #c62828;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: var(--texto);
+      background: linear-gradient(180deg, #f7fbff 0%, var(--fondo) 100%);
+    }
+    header {
+      background: var(--azul);
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+    nav ul {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      background: rgba(255,255,255,0.14);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .card {
+      background: white;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--borde);
+    }
+    h2, h3 { margin-top: 0; }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font: inherit;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+    .btn-primary { background: var(--naranja); color: white; }
+    .btn-secondary { background: #dbe7f3; color: var(--azul); }
+    .btn-danger { background: #fce2e2; color: var(--error); }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .estado {
+      min-height: 24px;
+      font-weight: bold;
+    }
+    .estado.ok { color: var(--ok); }
+    .estado.error { color: var(--error); }
+    .ayuda {
+      min-height: 22px;
+      margin: 0 0 14px;
+      color: #475569;
+      font-size: 0.95rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f8fafc; color: var(--azul); }
+    .acciones {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hidden { display: none; }
+    .credenciales {
+      padding: 12px;
+      border-radius: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      font-size: 0.95rem;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      tr {
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 10px;
+        margin-bottom: 12px;
+        background: white;
+      }
+      td { border: 0; padding: 8px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Panel de Administracion</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="Inscripcionn.html">Inscripcion</a></li>
+        <li><a href="categorias.html">Categorias</a></li>
+        <li><a href="gestion.html">Finanzas</a></li>
+        <li><a href="Horarios.html">Horarios</a></li>
+        <li><a href="admin.html">Administrador</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <div class="layout">
+      <section class="card">
+        <div id="bloque-login">
+          <h2>Acceso administrador</h2>
+          <p>Inicia sesion para editar o eliminar inscripciones.</p>
+          <form id="login-form">
+            <label for="correo">Correo</label>
+            <input id="correo" name="correo" type="email" required>
+
+            <label for="contrasena">Contrasena</label>
+            <input id="contrasena" name="contrasena" type="password" required>
+
+            <button class="btn-primary" type="submit">Iniciar sesion</button>
+          </form>
+          <div class="credenciales">
+            Usuario inicial: <strong>admin@rsm.com</strong><br>
+            Clave inicial: <strong>Admin123*</strong>
+          </div>
+        </div>
+
+        <div id="bloque-admin" class="hidden">
+          <h2 id="saludo-admin">Administrador</h2>
+          <p>Desde aqui puedes editar y eliminar inscripciones.</p>
+          <button id="cerrar-sesion" class="btn-secondary" type="button">Cerrar sesion</button>
+          <hr>
+          <h3 id="titulo-form-edicion">Selecciona un jugador para editar</h3>
+          <p id="ayuda-formulario" class="ayuda">Pulsa el boton <strong>Editar</strong> en la tabla para cargar un jugador.</p>
+          <form id="editar-form">
+            <input id="edit-id" type="hidden" name="id">
+
+            <label for="edit-nombre">Nombre del estudiante</label>
+            <input id="edit-nombre" name="nombre" type="text" required>
+
+            <label for="edit-edad">Edad</label>
+            <input id="edit-edad" name="edad" type="number" min="6" max="18" required>
+
+            <label for="edit-categoria">Categoria</label>
+            <select id="edit-categoria" name="categoria" required>
+              <option value="infantil">Infantil</option>
+              <option value="juvenil">Juvenil</option>
+              <option value="mayores">Mayores</option>
+            </select>
+
+            <label for="edit-padre">Nombre del tutor</label>
+            <input id="edit-padre" name="nombre_padre" type="text" required>
+
+            <label for="edit-telefono">Telefono del tutor</label>
+            <input id="edit-telefono" name="telefono_padre" type="text" required>
+
+            <div class="acciones">
+              <button id="guardar-cambios" class="btn-primary" type="submit" disabled>Guardar cambios</button>
+              <button id="limpiar-formulario" class="btn-secondary" type="button">Limpiar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <div>
+            <h2>Inscripciones registradas</h2>
+            <p>Selecciona una fila para cargarla en el formulario.</p>
+          </div>
+          <button id="recargar-tabla" class="btn-secondary hidden" type="button">Recargar</button>
+        </div>
+
+        <p id="estado" class="estado"></p>
+
+        <div style="overflow:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Jugador</th>
+                <th>Categoria</th>
+                <th>Edad</th>
+                <th>Tutor</th>
+                <th>Telefono</th>
+                <th>Fecha</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-inscripciones">
+              <tr>
+                <td colspan="7">Inicia sesion para cargar las inscripciones.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const loginForm = document.getElementById('login-form');
+    const editForm = document.getElementById('editar-form');
+    const estado = document.getElementById('estado');
+    const tabla = document.getElementById('tabla-inscripciones');
+    const bloqueLogin = document.getElementById('bloque-login');
+    const bloqueAdmin = document.getElementById('bloque-admin');
+    const botonLogout = document.getElementById('cerrar-sesion');
+    const botonRecargar = document.getElementById('recargar-tabla');
+    const saludoAdmin = document.getElementById('saludo-admin');
+    const limpiarFormularioBtn = document.getElementById('limpiar-formulario');
+    const guardarCambiosBtn = document.getElementById('guardar-cambios');
+    const tituloEdicion = document.getElementById('titulo-form-edicion');
+    const ayudaFormulario = document.getElementById('ayuda-formulario');
+
+    function setEstado(mensaje, tipo = '') {
+      estado.textContent = mensaje;
+      estado.className = `estado ${tipo}`.trim();
+    }
+
+    function llenarFormulario(item) {
+      document.getElementById('edit-id').value = item.id;
+      document.getElementById('edit-nombre').value = item.nombre;
+      document.getElementById('edit-edad').value = item.edad;
+      document.getElementById('edit-categoria').value = item.categoria_slug;
+      document.getElementById('edit-padre').value = item.nombre_tutor;
+      document.getElementById('edit-telefono').value = item.telefono_tutor;
+      guardarCambiosBtn.disabled = false;
+      tituloEdicion.textContent = `Editando a ${item.nombre}`;
+      ayudaFormulario.textContent = 'Ahora si puedes cambiar los datos y pulsar Guardar cambios.';
+      setEstado(`Editando a ${item.nombre}.`, 'ok');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function limpiarFormulario() {
+      editForm.reset();
+      document.getElementById('edit-id').value = '';
+      guardarCambiosBtn.disabled = true;
+      tituloEdicion.textContent = 'Selecciona un jugador para editar';
+      ayudaFormulario.innerHTML = 'Pulsa el boton <strong>Editar</strong> en la tabla para cargar un jugador.';
+    }
+
+    async function api(url, options = {}) {
+      const response = await fetch(url, options);
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        throw new Error(result.message || 'Ocurrio un error.');
+      }
+      return result;
+    }
+
+    async function verificarSesion() {
+      try {
+        const result = await api('./backend/api/auth/session.php');
+        bloqueLogin.classList.add('hidden');
+        bloqueAdmin.classList.remove('hidden');
+        botonRecargar.classList.remove('hidden');
+        saludoAdmin.textContent = `Bienvenido, ${result.data.nombre}`;
+        limpiarFormulario();
+        await cargarInscripciones();
+      } catch (error) {
+        bloqueLogin.classList.remove('hidden');
+        bloqueAdmin.classList.add('hidden');
+        botonRecargar.classList.add('hidden');
+        tabla.innerHTML = '<tr><td colspan="7">Inicia sesion para cargar las inscripciones.</td></tr>';
+      }
+    }
+
+    async function cargarInscripciones() {
+      setEstado('Cargando inscripciones...');
+      try {
+        const result = await api('./backend/api/inscripciones/listar.php');
+        if (!result.data.length) {
+          tabla.innerHTML = '<tr><td colspan="7">No hay inscripciones registradas.</td></tr>';
+          setEstado('No hay inscripciones registradas.');
+          return;
+        }
+
+        tabla.innerHTML = result.data.map((item) => `
+          <tr>
+            <td>${item.nombre}</td>
+            <td>${item.categoria}</td>
+            <td>${item.edad}</td>
+            <td>${item.nombre_tutor}</td>
+            <td>${item.telefono_tutor}</td>
+            <td>${new Date(item.fecha_inscripcion).toLocaleString('es-CO')}</td>
+            <td>
+              <div class="acciones">
+                <button type="button" class="btn-secondary" data-accion="editar" data-id="${item.id}">Editar</button>
+                <button type="button" class="btn-danger" data-accion="eliminar" data-id="${item.id}">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        tabla.querySelectorAll('button[data-accion="editar"]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const item = result.data.find((row) => String(row.id) === button.dataset.id);
+            if (item) {
+              llenarFormulario(item);
+            }
+          });
+        });
+
+        tabla.querySelectorAll('button[data-accion="eliminar"]').forEach((button) => {
+          button.addEventListener('click', async () => {
+            const item = result.data.find((row) => String(row.id) === button.dataset.id);
+            if (!item) {
+              return;
+            }
+
+            const confirmar = confirm(`Vas a eliminar la inscripcion de ${item.nombre}.`);
+            if (!confirmar) {
+              return;
+            }
+
+            try {
+              await api('./backend/api/inscripciones/eliminar.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: item.id })
+              });
+              limpiarFormulario();
+              setEstado('Inscripcion eliminada correctamente.', 'ok');
+              await cargarInscripciones();
+            } catch (error) {
+              setEstado(error.message, 'error');
+            }
+          });
+        });
+
+        setEstado('Inscripciones cargadas correctamente.', 'ok');
+      } catch (error) {
+        tabla.innerHTML = `<tr><td colspan="7">${error.message}</td></tr>`;
+        setEstado(error.message, 'error');
+      }
+    }
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      setEstado('Validando acceso...');
+
+      const payload = Object.fromEntries(new FormData(loginForm).entries());
+
+      try {
+        await api('./backend/api/auth/login.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        loginForm.reset();
+        setEstado('Sesion iniciada correctamente.', 'ok');
+        await verificarSesion();
+      } catch (error) {
+        setEstado(error.message, 'error');
+      }
+    });
+
+    editForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(editForm).entries());
+
+      if (!payload.id) {
+        setEstado('Primero pulsa Editar sobre un jugador de la tabla.', 'error');
+        return;
+      }
+
+      setEstado('Guardando cambios...');
+      try {
+        await api('./backend/api/inscripciones/actualizar.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        setEstado('Inscripcion actualizada correctamente.', 'ok');
+        await cargarInscripciones();
+      } catch (error) {
+        setEstado(error.message, 'error');
+      }
+    });
+
+    botonLogout.addEventListener('click', async () => {
+      try {
+        await api('./backend/api/auth/logout.php', { method: 'POST' });
+        limpiarFormulario();
+        setEstado('Sesion cerrada correctamente.', 'ok');
+        await verificarSesion();
+      } catch (error) {
+        setEstado(error.message, 'error');
+      }
+    });
+
+    botonRecargar.addEventListener('click', cargarInscripciones);
+    limpiarFormularioBtn.addEventListener('click', limpiarFormulario);
+
+    verificarSesion();
+  </script>
+</body>
+</html>

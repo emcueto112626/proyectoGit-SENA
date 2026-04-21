@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestión Financiera - Escuela de Fútbol</title>
+  <title>Gestion Financiera - Escuela de Futbol</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -18,72 +18,322 @@
       text-align: center;
     }
     nav ul {
-      list-style-type: none;
+      list-style: none;
       margin: 0;
       padding: 0;
     }
-    nav ul li {
-      display: inline;
+    nav li {
+      display: inline-block;
       margin: 0 10px;
     }
-    nav ul li a {
+    nav a {
       color: white;
       text-decoration: none;
     }
     main {
       padding: 20px;
-      max-width: 800px;
+      max-width: 1100px;
       margin: auto;
     }
-    h2 {
-      color: #004080;
+    .tarjetas,
+    .formularios {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
     }
-    section#estado-financiero {
-      background-color: #e0e0e0;
+    .tarjeta, .movimientos, .form-card, .admin-box {
+      background-color: white;
+      border-radius: 12px;
       padding: 20px;
-      border-radius: 10px;
-      margin-top: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
     }
-    section#estado-financiero p {
-      font-size: 18px;
-      margin: 10px 0;
+    .admin-box {
+      margin-bottom: 24px;
+      border-left: 6px solid #ff6600;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-primary {
+      background: #ff6600;
+      color: white;
+    }
+    .estado {
+      min-height: 24px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    .ok {
+      color: #0f9d58;
+    }
+    .error {
+      color: #c62828;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
     }
     footer {
       background-color: #004080;
       color: white;
       text-align: center;
       padding: 10px;
-      position: fixed;
-      bottom: 0;
-      width: 100%;
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Escuela de Fútbol RSM</h1>
+    <h1>Escuela de Futbol RSM</h1>
     <nav>
       <ul>
         <li><a href="index.html">Inicio</a></li>
-        <li><a href="Inscripcionn.html">Inscripción</a></li>
-        <li><a href="categorias.html">Categorías</a></li>
-        <li><a href="gestion.html">Gestión Financiera</a></li>
-        <li><a href="Horarios.html">Gestión de Horarios</a></li>
+        <li><a href="Inscripcionn.html">Inscripcion</a></li>
+        <li><a href="categorias.html">Categorias</a></li>
+        <li><a href="gestion.html">Gestion Financiera</a></li>
+        <li><a href="Horarios.html">Gestion de Horarios</a></li>
+        <li><a href="admin.html">Administrador</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <h2>Gestión Administrativa y Financiera</h2>
-    <section id="estado-financiero">
-      <p><strong>Total de ingresos:</strong> $10,000</p>
-      <p><strong>Total de egresos:</strong> $5,000</p>
-      <p><strong>Balance:</strong> $5,000</p>
+    <h2>Gestion administrativa y financiera</h2>
+
+    <section class="admin-box">
+      <h3>Registro de movimientos</h3>
+      <p id="estado-admin">Para registrar pagos de mensualidad o egresos, primero inicia sesion en <a href="admin.html">Administrador</a>.</p>
+      <p id="estado-finanzas" class="estado"></p>
+    </section>
+
+    <section class="tarjetas">
+      <article class="tarjeta">
+        <h3>Total de ingresos</h3>
+        <p id="ingresos">$0</p>
+      </article>
+      <article class="tarjeta">
+        <h3>Total de egresos</h3>
+        <p id="egresos">$0</p>
+      </article>
+      <article class="tarjeta">
+        <h3>Balance</h3>
+        <p id="balance">$0</p>
+      </article>
+    </section>
+
+    <section class="formularios">
+      <article class="form-card">
+        <h3>Registrar pago de mensualidad</h3>
+        <form id="form-mensualidad">
+          <label for="jugador_id">Jugador</label>
+          <select id="jugador_id" name="jugador_id" required disabled>
+            <option value="">Inicia sesion para cargar jugadores</option>
+          </select>
+
+          <label for="descripcion-ingreso">Descripcion</label>
+          <input id="descripcion-ingreso" name="descripcion" type="text" value="Pago de mensualidad" required disabled>
+
+          <label for="monto-ingreso">Monto</label>
+          <input id="monto-ingreso" name="monto" type="number" min="1" step="0.01" required disabled>
+
+          <button class="btn-primary" type="submit" disabled id="btn-ingreso">Registrar ingreso</button>
+        </form>
+      </article>
+
+      <article class="form-card">
+        <h3>Registrar egreso financiero</h3>
+        <form id="form-egreso">
+          <label for="descripcion-egreso">Descripcion</label>
+          <input id="descripcion-egreso" name="descripcion" type="text" placeholder="Ej: Compra de uniformes" required disabled>
+
+          <label for="monto-egreso">Monto</label>
+          <input id="monto-egreso" name="monto" type="number" min="1" step="0.01" required disabled>
+
+          <button class="btn-primary" type="submit" disabled id="btn-egreso">Registrar egreso</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="movimientos">
+      <h3>Ultimos movimientos</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Tipo</th>
+            <th>Descripcion</th>
+            <th>Jugador</th>
+            <th>Monto</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-movimientos">
+          <tr>
+            <td colspan="4">Cargando informacion...</td>
+          </tr>
+        </tbody>
+      </table>
     </section>
   </main>
 
   <footer>
-    <p>© 2024 Escuela de Fútbol RSM</p>
+    <p>� 2024 Escuela de Futbol RSM</p>
   </footer>
+
+  <script>
+    const formatoPesos = new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      maximumFractionDigits: 0
+    });
+
+    const estadoFinanzas = document.getElementById('estado-finanzas');
+    const estadoAdmin = document.getElementById('estado-admin');
+    const formMensualidad = document.getElementById('form-mensualidad');
+    const formEgreso = document.getElementById('form-egreso');
+    const selectorJugadores = document.getElementById('jugador_id');
+    const camposProtegidos = [
+      selectorJugadores,
+      document.getElementById('descripcion-ingreso'),
+      document.getElementById('monto-ingreso'),
+      document.getElementById('descripcion-egreso'),
+      document.getElementById('monto-egreso'),
+      document.getElementById('btn-ingreso'),
+      document.getElementById('btn-egreso')
+    ];
+
+    function setEstado(mensaje, tipo = '') {
+      estadoFinanzas.textContent = mensaje;
+      estadoFinanzas.className = `estado ${tipo}`.trim();
+    }
+
+    function setAdminHabilitado(habilitado, nombre = '') {
+      camposProtegidos.forEach((campo) => {
+        campo.disabled = !habilitado;
+      });
+
+      estadoAdmin.innerHTML = habilitado
+        ? `Sesion activa como <strong>${nombre}</strong>. Ya puedes registrar mensualidades y egresos.`
+        : 'Para registrar pagos de mensualidad o egresos, primero inicia sesion en <a href="admin.html">Administrador</a>.';
+    }
+
+    async function api(url, options = {}) {
+      const response = await fetch(url, options);
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        throw new Error(result.message || 'Ocurrio un error.');
+      }
+      return result;
+    }
+
+    async function verificarSesionAdmin() {
+      try {
+        const result = await api('./backend/api/auth/session.php');
+        setAdminHabilitado(true, result.data.nombre);
+        await cargarJugadores();
+      } catch (error) {
+        setAdminHabilitado(false);
+      }
+    }
+
+    async function cargarJugadores() {
+      const result = await api('./backend/api/inscripciones/listar.php');
+      selectorJugadores.innerHTML = '<option value="">Selecciona un jugador</option>' + result.data.map((jugador) => (
+        `<option value="${jugador.id}">${jugador.nombre} - ${jugador.categoria}</option>`
+      )).join('');
+    }
+
+    async function cargarResumen() {
+      try {
+        const response = await fetch('./backend/api/finanzas/resumen.php');
+        const result = await response.json();
+
+        if (!response.ok || !result.ok) {
+          throw new Error(result.message || 'No fue posible cargar el resumen financiero.');
+        }
+
+        document.getElementById('ingresos').textContent = formatoPesos.format(result.data.ingresos);
+        document.getElementById('egresos').textContent = formatoPesos.format(result.data.egresos);
+        document.getElementById('balance').textContent = formatoPesos.format(result.data.balance);
+
+        const tabla = document.getElementById('tabla-movimientos');
+        tabla.innerHTML = result.data.movimientos.map((movimiento) => `
+          <tr>
+            <td>${movimiento.tipo}</td>
+            <td>${movimiento.descripcion}</td>
+            <td>${movimiento.jugador || 'General'}</td>
+            <td>${formatoPesos.format(movimiento.monto)}</td>
+          </tr>
+        `).join('');
+      } catch (error) {
+        document.getElementById('tabla-movimientos').innerHTML = `
+          <tr>
+            <td colspan="4">${error.message}</td>
+          </tr>
+        `;
+      }
+    }
+
+    formMensualidad.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(formMensualidad).entries());
+      payload.tipo = 'ingreso';
+
+      try {
+        await api('./backend/api/finanzas/registrar.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        formMensualidad.reset();
+        setEstado('Pago de mensualidad registrado correctamente.', 'ok');
+        await cargarResumen();
+      } catch (error) {
+        setEstado(error.message, 'error');
+      }
+    });
+
+    formEgreso.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(formEgreso).entries());
+      payload.tipo = 'egreso';
+
+      try {
+        await api('./backend/api/finanzas/registrar.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        formEgreso.reset();
+        setEstado('Egreso registrado correctamente.', 'ok');
+        await cargarResumen();
+      } catch (error) {
+        setEstado(error.message, 'error');
+      }
+    });
+
+    cargarResumen();
+    verificarSesionAdmin();
+  </script>
 </body>
 </html>

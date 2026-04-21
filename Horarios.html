@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Horarios y Entrenamientos - Escuela de Fútbol RSM</title>
+  <title>Horarios - Escuela de Futbol</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -18,21 +18,18 @@
       text-align: center;
     }
     nav ul {
-      list-style-type: none;
+      list-style: none;
       margin: 0;
       padding: 0;
     }
-    nav ul li {
-      display: inline;
+    nav li {
+      display: inline-block;
       margin: 0 15px;
     }
-    nav ul li a {
+    nav a {
       color: white;
       text-decoration: none;
       font-weight: bold;
-    }
-    nav ul li a:hover {
-      text-decoration: underline;
     }
     main {
       padding: 40px 20px;
@@ -40,15 +37,11 @@
       margin: auto;
       text-align: center;
     }
-    h2 {
-      color: #004080;
-      font-size: 2em;
-      margin-bottom: 20px;
-    }
     table {
       width: 100%;
       border-collapse: collapse;
       margin: 20px 0;
+      background: white;
     }
     table, th, td {
       border: 1px solid #ddd;
@@ -69,74 +62,88 @@
       color: white;
       text-align: center;
       padding: 20px;
-      position: fixed;
-      bottom: 0;
-      width: 100%;
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Escuela de Fútbol RSM</h1>
+    <h1>Escuela de Futbol RSM</h1>
     <nav>
       <ul>
         <li><a href="index.html">Inicio</a></li>
-        <li><a href="Inscripcionn.html">Inscripción</a></li>
-        <li><a href="categorias.html">Categorías</a></li>
-        <li><a href="gestion.html">Gestión Financiera</a></li>
+        <li><a href="Inscripcionn.html">Inscripcion</a></li>
+        <li><a href="categorias.html">Categorias</a></li>
+        <li><a href="gestion.html">Gestion Financiera</a></li>
         <li><a href="Horarios.html">Horarios</a></li>
+              <li><a href="admin.html">Administrador</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <h2>Asignación de Horarios y Espacios de Entrenamiento</h2>
+    <h2>Asignacion de horarios y espacios de entrenamiento</h2>
     <table>
       <thead>
         <tr>
-          <th>Día</th>
+          <th>Dia</th>
           <th>Horario</th>
-          <th>Categoría</th>
+          <th>Categoria</th>
           <th>Campo</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody id="tabla-horarios">
         <tr>
-          <td>Lunes</td>
-          <td>10:00 AM - 12:00 PM</td>
-          <td>Infantil</td>
-          <td>Campo A</td>
-        </tr>
-        <tr>
-          <td>Martes</td>
-          <td>2:00 PM - 4:00 PM</td>
-          <td>Juvenil</td>
-          <td>Campo B</td>
-        </tr>
-        <tr>
-          <td>Miércoles</td>
-          <td>10:00 AM - 12:00 PM</td>
-          <td>Mayores</td>
-          <td>Campo C</td>
-        </tr>
-        <tr>
-          <td>Jueves</td>
-          <td>4:00 PM - 6:00 PM</td>
-          <td>Infantil</td>
-          <td>Campo A</td>
-        </tr>
-        <tr>
-          <td>Viernes</td>
-          <td>2:00 PM - 4:00 PM</td>
-          <td>Juvenil</td>
-          <td>Campo B</td>
+          <td colspan="4">Cargando horarios...</td>
         </tr>
       </tbody>
     </table>
   </main>
 
   <footer>
-    <p>© 2024 Escuela de Fútbol RSM - Todos los derechos reservados</p>
+    <p>� 2024 Escuela de Futbol RSM - Todos los derechos reservados</p>
   </footer>
+
+  <script>
+    function formatearHora(hora) {
+      const [hours, minutes] = hora.split(':');
+      const date = new Date();
+      date.setHours(Number(hours), Number(minutes), 0, 0);
+      return date.toLocaleTimeString('es-CO', {
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    async function cargarHorarios() {
+      try {
+        const response = await fetch('./backend/api/horarios/listar.php');
+        const result = await response.json();
+
+        if (!response.ok || !result.ok) {
+          throw new Error(result.message || 'No fue posible cargar los horarios.');
+        }
+
+        const tabla = document.getElementById('tabla-horarios');
+        tabla.innerHTML = result.data.map((horario) => `
+          <tr>
+            <td>${horario.dia}</td>
+            <td>${formatearHora(horario.hora_inicio)} - ${formatearHora(horario.hora_fin)}</td>
+            <td>${horario.categoria}</td>
+            <td>${horario.campo}</td>
+          </tr>
+        `).join('');
+      } catch (error) {
+        document.getElementById('tabla-horarios').innerHTML = `
+          <tr>
+            <td colspan="4">${error.message}</td>
+          </tr>
+        `;
+      }
+    }
+
+    cargarHorarios();
+  </script>
 </body>
 </html>
+
+

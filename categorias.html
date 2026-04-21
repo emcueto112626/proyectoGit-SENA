@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jugadores por Categorías - Escuela de Fútbol</title>
+  <title>Categorias - Escuela de Futbol</title>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -18,109 +18,107 @@
       text-align: center;
     }
     nav ul {
-      list-style-type: none;
+      list-style: none;
       margin: 0;
       padding: 0;
     }
-    nav ul li {
-      display: inline;
-      margin: 0 15px;
+    nav li {
+      display: inline-block;
+      margin: 0 10px;
     }
-    nav ul li a {
+    nav a {
       color: white;
       text-decoration: none;
       font-weight: bold;
     }
-    nav ul li a:hover {
-      text-decoration: underline;
-    }
     main {
-      padding: 40px 20px;
+      padding: 30px 20px;
       max-width: 900px;
-      margin: auto;
-      text-align: center;
+      margin: 0 auto;
     }
-    h2, h3 {
-      color: #004080;
-    }
-    section {
+    .categoria {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
       margin-bottom: 20px;
-      background-color: #e0e0e0;
-      padding: 15px;
-      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
     }
-    ul {
-      list-style-type: none;
-      padding: 0;
+    .jugador {
+      padding: 10px;
+      border-bottom: 1px solid #e7e7e7;
     }
-    li {
-      padding: 8px;
-      background-color: #f4f4f9;
-      border: 1px solid #ddd;
-      margin: 5px 0;
-      border-radius: 5px;
-    }
-    li:hover {
-      background-color: #d0d0d0;
+    .jugador:last-child {
+      border-bottom: 0;
     }
     footer {
       background-color: #004080;
       color: white;
       text-align: center;
-      padding: 10px;
-      position: fixed;
-      bottom: 0;
-      width: 100%;
+      padding: 12px;
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Escuela de Fútbol RSM</h1>
+    <h1>Escuela de Futbol RSM</h1>
     <nav>
       <ul>
         <li><a href="index.html">Inicio</a></li>
-        <li><a href="Inscripcionn.html">Inscripción</a></li>
-        <li><a href="categorias.html">Categorías</a></li>
-        <li><a href="gestion.html">Gestión Financiera</a></li>
-        <li><a href="Horarios.html">Gestión de Horarios</a></li>
+        <li><a href="Inscripcionn.html">Inscripcion</a></li>
+        <li><a href="categorias.html">Categorias</a></li>
+        <li><a href="gestion.html">Gestion Financiera</a></li>
+        <li><a href="Horarios.html">Gestion de Horarios</a></li>
+              <li><a href="admin.html">Administrador</a></li>
       </ul>
     </nav>
   </header>
 
   <main>
-    <h2>Jugadores por Categorías</h2>
-
-    <section id="categoria-infantil">
-      <h3>Infantil (6-10 años)</h3>
-      <ul>
-        <li>Jugador 1 - Edad: 8</li>
-        <li>Jugador 2 - Edad: 9</li>
-        <li>Jugador 3 - Edad: 10</li>
-      </ul>
-    </section>
-
-    <section id="categoria-juvenil">
-      <h3>Juvenil (11-15 años)</h3>
-      <ul>
-        <li>Jugador 4 - Edad: 12</li>
-        <li>Jugador 5 - Edad: 13</li>
-        <li>Jugador 6 - Edad: 14</li>
-      </ul>
-    </section>
-
-    <section id="categoria-mayores">
-      <h3>Mayores (16+ años)</h3>
-      <ul>
-        <li>Jugador 7 - Edad: 16</li>
-        <li>Jugador 8 - Edad: 17</li>
-        <li>Jugador 9 - Edad: 18</li>
-      </ul>
-    </section>
+    <h2>Jugadores por categorias</h2>
+    <div id="categorias-contenido">Cargando categorias...</div>
   </main>
 
   <footer>
-    <p>© 2024 Escuela de Fútbol RSM</p>
+    <p>� 2024 Escuela de Futbol RSM</p>
   </footer>
+
+  <script>
+    const contenedor = document.getElementById('categorias-contenido');
+
+    async function cargarCategorias() {
+      try {
+        const response = await fetch('./backend/api/categorias/listar.php');
+        const result = await response.json();
+
+        if (!response.ok || !result.ok) {
+          throw new Error(result.message || 'No fue posible cargar las categorias.');
+        }
+
+        contenedor.innerHTML = result.data.map((categoria) => {
+          const jugadores = categoria.jugadores.length
+            ? categoria.jugadores.map((jugador) => `
+                <div class="jugador">
+                  <strong>${jugador.nombre}</strong> - Edad: ${jugador.edad}
+                </div>
+              `).join('')
+            : '<p>No hay jugadores registrados en esta categoria.</p>';
+
+          return `
+            <section class="categoria">
+              <h3>${categoria.nombre} (${categoria.edad_minima}-${categoria.edad_maxima} anos)</h3>
+              <p>Total inscritos: ${categoria.total_jugadores}</p>
+              ${jugadores}
+            </section>
+          `;
+        }).join('');
+      } catch (error) {
+        contenedor.textContent = error.message;
+      }
+    }
+
+    cargarCategorias();
+  </script>
 </body>
 </html>
+
+
